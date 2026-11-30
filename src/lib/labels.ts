@@ -51,6 +51,7 @@ export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
   REFERRAL: "Indicação",
   PORTAL: "Portal",
   DOOR_TO_DOOR: "Porta a Porta",
+  GOOGLE: "Lead do Google",
 };
 
 export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {

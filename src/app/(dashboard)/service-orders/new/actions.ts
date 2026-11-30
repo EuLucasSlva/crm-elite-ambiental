@@ -158,7 +158,7 @@ const quickCustomerSchema = z.object({
   zip: z.string().min(8, "CEP inválido"),
   propertyType: z.enum(["RESIDENTIAL", "COMMERCIAL", "INDUSTRIAL", "RURAL"]),
   siteSizeM2: z.coerce.number().positive("Tamanho deve ser positivo"),
-  leadSource: z.enum(["WHATSAPP", "PHONE", "REFERRAL", "PORTAL", "DOOR_TO_DOOR"]),
+  leadSource: z.enum(["WHATSAPP", "PHONE", "REFERRAL", "PORTAL", "DOOR_TO_DOOR", "GOOGLE"]),
 });
 
 export type QuickCustomerState = {

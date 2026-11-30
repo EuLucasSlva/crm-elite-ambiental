@@ -107,6 +107,7 @@ export function QuickCustomerModal({ onClose, onCreated }: Props) {
                   <option value="REFERRAL">Indicação</option>
                   <option value="PORTAL">Portal</option>
                   <option value="DOOR_TO_DOOR">Porta a Porta</option>
+                  <option value="GOOGLE">Lead do Google</option>
                 </select>
               </div>
               <div className="sm:col-span-2">

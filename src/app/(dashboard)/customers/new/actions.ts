@@ -32,6 +32,7 @@ const customerSchema = z.object({
     "REFERRAL",
     "PORTAL",
     "DOOR_TO_DOOR",
+    "GOOGLE",
   ]),
   notes: z.string().max(2000).optional(),
 });
