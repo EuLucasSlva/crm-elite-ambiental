@@ -68,16 +68,46 @@ export async function createUser(
   // Check email uniqueness
   const existing = await prisma.user.findUnique({
     where: { email: data.email },
-    select: { id: true },
+    select: { id: true, active: true, name: true, role: true, phone: true },
   });
 
-  if (existing) {
+  if (existing?.active) {
     return {
       errors: { email: ["Este e-mail já está em uso."] },
     };
   }
 
   const passwordHash = await bcrypt.hash(data.password, 12);
+
+  // Conta desativada com o mesmo e-mail: reativa com os novos dados em vez de
+  // criar outra, preservando o histórico (OS, visitas, auditoria) do usuário.
+  if (existing) {
+    const reactivated = await prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        name: data.name,
+        passwordHash,
+        role: data.role,
+        phone: data.phone ?? null,
+        active: true,
+      },
+    });
+
+    await writeAuditLog({
+      entityName: "User",
+      entityId: reactivated.id,
+      userId: session.user.id,
+      changes: {
+        active: { from: false, to: true },
+        name: { from: existing.name, to: reactivated.name },
+        role: { from: existing.role, to: reactivated.role },
+        phone: { from: existing.phone, to: reactivated.phone },
+        reason: { to: "Conta reativada pelo cadastro de novo usuário" },
+      },
+    });
+
+    redirect("/users");
+  }
 
   const user = await prisma.user.create({
     data: {
