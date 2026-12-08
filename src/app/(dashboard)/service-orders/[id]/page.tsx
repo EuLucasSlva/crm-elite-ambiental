@@ -104,11 +104,21 @@ export default async function ServiceOrderDetailPage({ params }: PageProps) {
   if (userRole === "TECHNICIAN" && order.technicianId !== session?.user?.id) notFound();
 
   // Determine which transitions are available for the current user
+  // "Serviço executado" não aparece como botão de status simples: a execução
+  // deve passar pela tela de tratamento, onde são coletadas as assinaturas
+  // do cliente e do técnico que saem na impressão da OS.
   const nextStatuses = userRole
     ? (ALLOWED_TRANSITIONS[order.status] as ServiceOrderStatus[]).filter(
-        (to) => canTransition(order.status, to, userRole).ok
+        (to) =>
+          to !== "SERVICE_EXECUTED" &&
+          canTransition(order.status, to, userRole).ok
       )
     : [];
+
+  const canRegisterTreatment =
+    order.status === "SERVICE_SCHEDULED" &&
+    !!userRole &&
+    canTransition(order.status, "SERVICE_EXECUTED", userRole).ok;
 
   return (
     <div className="space-y-5">
@@ -165,6 +175,27 @@ export default async function ServiceOrderDetailPage({ params }: PageProps) {
           )}
         </div>
       </div>
+
+      {/* Tratamento — check-in, insumos e assinatura do cliente no celular */}
+      {canRegisterTreatment && (
+        <div className="flex flex-col gap-3 rounded-xl border border-green-300 bg-green-50 p-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
+          <div>
+            <p className="font-semibold text-green-900">
+              Tratamento agendado
+            </p>
+            <p className="text-sm text-green-800">
+              Registre a chegada, os produtos aplicados e colete a assinatura do
+              cliente. A assinatura sai na impressão da OS.
+            </p>
+          </div>
+          <Link
+            href={`/service-orders/${order.id}/execution`}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-green-700 active:bg-green-800 whitespace-nowrap"
+          >
+            ✍ Registrar tratamento e assinatura
+          </Link>
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-3">
         {/* Left column — main info */}
